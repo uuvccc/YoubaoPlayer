@@ -1,152 +1,152 @@
-# YoubaoPlayer 攸宝相册播放器
+# YoubaoPlayer — Photo Album Player
 
-一个轻量级的本地相册/视频播放器，支持随机播放、手机触摸操作，可通过内网穿透在外网访问。
+A lightweight local photo/video album player that supports random playback, touch controls on mobile, and remote access over the internet via intranet tunneling.
 
-## 功能特性
+## Features
 
-- **部分加载** — 从大量媒体文件中随机抽取50张，避免一次性加载过多导致卡顿
-- **随机播放** — 支持随机顺序播放，每次“换一批”重新随机抽取
-- **模式切换** — 全部 / 照片 / 视频 三种播放模式
-- **手机适配** — 触摸滑动切换、双击暂停、按钮放大适配手指点击
-- **视频片段** — 长视频自动随机截取30秒片段播放
-- **键盘控制** — 支持方向键、空格、P、H、R等快捷键
-- **内网穿透** — 可通过SSH反向隧道或frp实现外网访问
-- **守护进程** — 服务异常时自动重启，保证7x24小时稳定运行
+- **Partial loading** — randomly picks 50 items from a large media library to avoid lag from loading everything at once
+- **Random playback** — plays in random order; "shuffle" re-samples a new random batch each time
+- **Mode switching** — three playback modes: All / Photos / Videos
+- **Mobile-friendly** — swipe to switch, double-tap to pause, enlarged buttons for finger taps
+- **Video clips** — long videos are automatically clipped into a random 30-second segment for playback
+- **Keyboard controls** — arrow keys, Space, P, H, R, and other shortcuts are supported
+- **Intranet tunneling** — remote access via SSH reverse tunnel or frp
+- **Daemon** — auto-restarts on service failure to keep it running 24/7
 
-## 快速开始
+## Quick start
 
-### 1. 准备媒体文件
+### 1. Prepare media files
 
-将照片和视频放入 `media` 目录（支持子目录）：
+Put photos and videos into the `media` directory (subdirectories are supported):
 
 ```
 YoubaoPlayer/
 ├── media/
 │   ├── photo1.jpg
 │   ├── photo2.jpg
-│   ├── 精选/
+│   ├── Featured/
 │   │   └── photo3.jpg
 │   └── video1.mp4
 ```
 
-### 2. 配置媒体目录
+### 2. Configure the media directory
 
-编辑 `config.json`：
+Edit `config.json`:
 
 ```json
 {
-  "media_dir": "D:\\攸宝"
+  "media_dir": "D:\\Youbao"
 }
 ```
 
-或直接将照片/视频放入项目目录的 `media/` 文件夹。
+Or simply put your photos/videos into the `media/` folder in the project directory.
 
-### 3. 快速配置（推荐）
+### 3. Quick configuration (recommended)
 
-**一键完成所有设置：**
+**Finish all settings in one click:**
 
-1. 右键点击 `setup_autostart.bat`
-2. 选择“**以管理员身份运行**”
-3. 按提示输入 VPS 信息
-4. 自动完成环境变量、媒体列表、开机自启配置
+1. Right-click `setup_autostart.bat`
+2. Select "**Run as administrator**"
+3. Follow the prompts to enter the VPS information
+4. Environment variables, media list, and auto-start configuration are completed automatically
 
 ---
 
-### 4. 手动启动（可选）
+### 4. Manual start (optional)
 
-**Windows (PowerShell):****
+**Windows (PowerShell):**
 
 ```powershell
-# 设置环境变量（首次使用）
+# Set environment variables (first use)
 $env:VPS_IP = "your.vps.ip.address"
-$env:VPS_USER = "root"  # 可选，默认为 root
+$env:VPS_USER = "root"  # optional, defaults to root
 
-# 启动
+# Start
 .\start.ps1
 ```
 
-**Windows (批处理):**
+**Windows (batch):**
 
 ```batch
-:: 设置环境变量（首次使用）
+:: Set environment variables (first use)
 set VPS_IP=your.vps.ip.address
 set VPS_USER=root
 set SSH_PASS=your_ssh_password
 
-:: 启动
+:: Start
 start.bat
 ```
 
 ---
 
-### 5. 管理服务
+### 5. Manage the service
 
-**重启服务：**
-- 双击 `restart.bat` 运行
-- 自动停止并重新启动所有服务
+**Restart the service:**
+- Double-click `restart.bat` to run it
+- Automatically stops and restarts all services
 
-**取消自启：**
-- 右键点击 `autostart_remove.bat`
-- 选择“以管理员身份运行”
+**Disable auto-start:**
+- Right-click `autostart_remove.bat`
+- Select "Run as administrator"
 
-**查看任务：**
-- 运行 `taskschd.msc` 打开任务计划程序
-- 查找 "YoubaoPlayer" 任务
+**View the task:**
+- Run `taskschd.msc` to open Task Scheduler
+- Find the "YoubaoPlayer" task
 
-**重新配置：**
-- 再次运行 `setup_autostart.bat` 即可
+**Reconfigure:**
+- Just run `setup_autostart.bat` again
 
-**手动配置：**
+**Manual configuration:**
 
 ```bash
-# 生成媒体列表（首次或新增文件后）
+# Generate the media list (first run or after adding files)
 python manifest_generator.py
 
-# 启动本地服务器
+# Start the local server
 python server.py
 
-# 启动 SSH 反向隧道（外网访问）
+# Start the SSH reverse tunnel (remote access)
 ssh -R 127.0.0.1:18080:127.0.0.1:8900 -N root@your-vps-ip
 ```
 
-打开浏览器访问 `http://127.0.0.1:8900/`
+Open the browser and go to `http://127.0.0.1:8900/`
 
-## 操作方式
+## Controls
 
-| 操作 | 说明 |
+| Action | Description |
 |------|------|
-| 左右滑动 | 切换上一张/下一张 |
-| 上下滑动 | 显示/隐藏控制栏 |
-| 双击屏幕 | 暂停/继续 |
-| ⏮/⏭ | 上一张/下一张 |
-| ⏸ | 暂停/继续 |
-| 🎬 | 切换全部/照片/视频模式 |
-| 5秒 | 切换停留时间（3/5/8/12秒）|
-| 🔀 | 切换随机/顺序播放 |
-| 🔄 | 换一批（重新随机抽取50张）|
-| 👁 | 隐藏/显示控制栏 |
+| Swipe left/right | Previous / next |
+| Swipe up/down | Show / hide the control bar |
+| Double-tap the screen | Pause / resume |
+| ⏮/⏭ | Previous / next |
+| ⏸ | Pause / resume |
+| 🎬 | Switch All / Photos / Videos mode |
+| 5 sec | Change dwell time (3/5/8/12 sec) |
+| 🔀 | Toggle random / sequential playback |
+| 🔄 | Shuffle (re-sample a random batch of 50) |
+| 👁 | Hide / show the control bar |
 
-## 键盘快捷键
+## Keyboard shortcuts
 
-| 按键 | 功能 |
+| Key | Function |
 |------|------|
-| ←/→ | 切换图片 |
-| 空格 | 下一张 |
-| P | 暂停/继续 |
-| H | 隐藏/显示控制栏 |
-| R | 换一批 |
+| ←/→ | Switch image |
+| Space | Next |
+| P | Pause / resume |
+| H | Hide / show the control bar |
+| R | Shuffle |
 
-## 内网穿透（外网访问）
+## Intranet tunneling (remote access)
 
-### 方式一：SSH反向隧道
+### Option 1: SSH reverse tunnel
 
-在本地运行：
+Run locally:
 
 ```bash
 ssh -R 127.0.0.1:18080:127.0.0.1:8900 -N root@your-vps-ip
 ```
 
-VPS上配置Nginx：
+Configure Nginx on the VPS:
 
 ```nginx
 location ^~ /youbaoplayer/ {
@@ -158,9 +158,9 @@ location ^~ /youbaoplayer/ {
 }
 ```
 
-### 方式二：frp
+### Option 2: frp
 
-配置 `frpc.ini`：
+Configure `frpc.ini`:
 
 ```ini
 [common]
@@ -174,24 +174,24 @@ local_port = 8900
 remote_port = 18080
 ```
 
-## 项目结构
+## Project structure
 
 ```
 YoubaoPlayer/
-├── index.html           # 播放器页面
-├── server.py            # HTTP服务器
-├── manifest_generator.py # 媒体列表生成器
-├── manifest.json        # 媒体列表（自动生成）
-├── media/               # 媒体文件目录
+├── index.html           # Player page
+├── server.py            # HTTP server
+├── manifest_generator.py # Media list generator
+├── manifest.json        # Media list (auto-generated)
+├── media/               # Media files directory
 └── README.md
 ```
 
-## 技术栈
+## Tech stack
 
-- 前端：原生 HTML5 + CSS3 + JavaScript
-- 后端：Python 3 + http.server
-- 传输：SSH反向隧道 / frp
+- Frontend: vanilla HTML5 + CSS3 + JavaScript
+- Backend: Python 3 + http.server
+- Transport: SSH reverse tunnel / frp
 
-## 许可证
+## License
 
 MIT License
